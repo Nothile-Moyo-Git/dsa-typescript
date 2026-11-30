@@ -16,23 +16,18 @@
 // Note: If a value on the right is smaller than the pivot, append it on the left hand side of the array
 // Note: This is after values that are already placed there
 //
-// Seems like you need a value gap of at least 1
 //
-// That value (pivot) has now been sorted, then repeat the process
-//
-// The number which is circled, 
-//
-// [(5), 2, 1, 8, 4, 7, 6, 3]
-// [3, 2, 1, 4, 5^, 7, 6, 8]
 //
 // =======================================================================================================================
 
 // =======================================================================================================================
 // Pivot
 //
-// We pass start and end through as they represent chunks of our original array
-//
+// Takes the array which needs to be sorted, and iterates through a range passed as parameters
+// The parameters track the current chunk of the array to work through
 // 
+// It iterates through, and moves the smaller values to the left
+// It returns the index to perform the leapfrog later on
 //
 // =======================================================================================================================
 
@@ -42,8 +37,11 @@ type SortableItem = string | number | { name: string, age: number };
 // Typing for the comparison function
 type Comparitor = <T extends SortableItem>(a : T, b: T) => number | null;
 
+// Typing for our pivot function, you can find a description of the function later
+type PivotInterface = <T extends SortableItem>(values: T[], comparator: Comparitor, start: number, end: number) => number
+
 // Type to merge two sorted arrays together
-type Quick = <T extends SortableItem>(values : T[], comparator: Comparitor, start: number, end: number) => T[];
+type QuickSortInterface = <T extends SortableItem>(values : T[], comparator: Comparitor, start: number, end: number) => T[];
 
 const compareValues: Comparitor = <T extends SortableItem>(a: T, b: T) => {
 
@@ -74,7 +72,29 @@ const numbers: number[] = [11, 40, 40, 50, 43, 10, 30, 42, 20, 6, 19, 32, 20, 41
 const numbersShort: number[] = [20, 42, 30, 6, 10];
 const numbersTiny: number[] = [20, 30, 6];
 
-const QuickSort: Quick = <T extends SortableItem>(values: T[], comparator: Comparitor, start: number = 0, end: number = values.length - 1) => {
+const Pivot: PivotInterface = <T extends SortableItem>(values: T[], comparator: Comparitor, start: number, end: number = values.length - 1) => {
+    
+    // So, we create a temp value here to create new pointers
+    // This is because moving a value also changes the assigned pointer
+    // This means that if you move a value into the position of another value, you get duplicates
+    // So we create a temp value here we deallocate later.
+    const temp = [...values];
+    
+    let index = start;
+
+    // Iterate through the values in our array
+    for (let i = start; i <= end; i++) {
+
+
+
+        const first = values[swapIndex];
+        const second = values[currentIndex];
+    }
+
+    return index;
+};
+
+const QuickSort: QuickSortInterface = <T extends SortableItem>(values: T[], comparator: Comparitor, start: number = 0, end: number = values.length - 1) => {
 
     console.log("Start: ", start);
     console.log("End: ", end);
