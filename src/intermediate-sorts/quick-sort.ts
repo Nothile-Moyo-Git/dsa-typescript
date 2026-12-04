@@ -16,7 +16,7 @@
 // Note: If a value on the right is smaller than the pivot, append it on the left hand side of the array
 // Note: This is after values that are already placed there
 //
-//
+// 
 //
 // =======================================================================================================================
 
@@ -79,19 +79,31 @@ const Pivot: PivotInterface = <T extends SortableItem>(values: T[], comparator: 
     // This means that if you move a value into the position of another value, you get duplicates
     // So we create a temp value here we deallocate later.
     const temp = [...values];
+    const chosen = values[start];
     
-    let index = start;
+    // We increment here 
+    let swapIndex = start + 1;
 
     // Iterate through the values in our array
     for (let i = start; i <= end; i++) {
 
-
-
         const first = values[swapIndex];
-        const second = values[currentIndex];
+        const second = values[i];
+
+        // Do the swap here for the pivot
+        if (first !== undefined && second !== undefined) {
+            temp[swapIndex] = second;
+            temp[i] = first;
+
+            // Increment swap index since we'll pivot the upcoming value
+            swapIndex++
+        }
     }
 
-    return index;
+    // Update the original array because we have the set values now
+    values = temp;
+
+    return swapIndex;
 };
 
 const QuickSort: QuickSortInterface = <T extends SortableItem>(values: T[], comparator: Comparitor, start: number = 0, end: number = values.length - 1) => {
