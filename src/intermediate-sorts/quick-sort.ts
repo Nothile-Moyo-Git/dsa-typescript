@@ -20,17 +20,6 @@
 //
 // =======================================================================================================================
 
-// =======================================================================================================================
-// Pivot
-//
-// Takes the array which needs to be sorted, and iterates through a range passed as parameters
-// The parameters track the current chunk of the array to work through
-// 
-// It iterates through, and moves the smaller values to the left
-// It returns the index to perform the leapfrog later on
-//
-// =======================================================================================================================
-
 // The type that accompanies every type we may use
 type SortableItem = string | number | { name: string, age: number };
 
@@ -72,7 +61,18 @@ const numbers: number[] = [11, 40, 40, 50, 43, 10, 30, 42, 20, 6, 19, 32, 20, 41
 const numbersShort: number[] = [20, 42, 30, 6, 10];
 const numbersTiny: number[] = [20, 30, 6];
 
-const Pivot: PivotInterface = <T extends SortableItem>(values: T[], comparator: Comparitor, start: number, end: number = values.length - 1) => {
+
+// =======================================================================================================================
+// Pivot
+//
+// Takes the array which needs to be sorted, and iterates through a range passed as parameters
+// The parameters track the current chunk of the array to work through
+// 
+// It iterates through, and moves the smaller values to the left
+// It returns the index to perform the leapfrog later on
+//
+// =======================================================================================================================
+const Pivot: PivotInterface = <T extends SortableItem>(values: T[], comparator?: Comparitor, start: number = 0, end: number = values.length - 1) => {
     
     // So, we create a temp value here to create new pointers
     // This is because moving a value also changes the assigned pointer
@@ -87,11 +87,21 @@ const Pivot: PivotInterface = <T extends SortableItem>(values: T[], comparator: 
     // Iterate through the values in our array
     for (let i = start; i <= end; i++) {
 
+        // We're getting the current value and the value we're going to swap
         const first = values[swapIndex];
-        const second = values[i];
+        const currentValue = values[i];
 
         // Do the swap here for the pivot
-        if (first !== undefined && second !== undefined) {
+        if (first !== undefined && currentValue !== undefined && chosen !== undefined) {
+
+            let result = 0;
+
+            // Compare the values
+            if (comparator) {
+                result = comparator(chosen, currentValue)
+            } else {
+
+            }
             temp[swapIndex] = second;
             temp[i] = first;
 
