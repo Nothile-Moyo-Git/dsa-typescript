@@ -12,11 +12,15 @@
 // Works by choosing a random value (pivot), and then moving all smaller values left
 // All larger values are moved right, at the ends / beginning of the arrays
 //
-// Note: If a value on the left is larger than the pivot, append it on the right hand side of the array
-// Note: If a value on the right is smaller than the pivot, append it on the left hand side of the array
-// Note: This is after values that are already placed there
-//
+// It does this by executing the pivot function, which takes a value, and compares all values on the right hand side of it
+// The ones that are smaller are placed next to the pivot value, and are swapped with the value at that position
 // 
+// So for example, we start with the first value, the fourth value is smaller than it, so we swap it with the first
+// Then the fifth is smaller than it, so we swap it with the second
+//
+// After this, we leapfrog, where we place our pivot value on the right hand side with the final value in that group
+//
+// From here, we split the array, and pass that through, with a node structure decending down
 //
 // =======================================================================================================================
 
@@ -24,7 +28,7 @@
 type SortableItem = string | number | { name: string, age: number };
 
 // Typing for the comparison function
-type Comparitor = <T extends SortableItem>(a : T, b: T) => number | null;
+type Comparitor = <T extends SortableItem>(a : T, b: T) => number;
 
 // Typing for our pivot function, you can find a description of the function later
 type PivotInterface = <T extends SortableItem>(values: T[], comparator: Comparitor, start: number, end: number) => number
@@ -32,6 +36,7 @@ type PivotInterface = <T extends SortableItem>(values: T[], comparator: Comparit
 // Type to merge two sorted arrays together
 type QuickSortInterface = <T extends SortableItem>(values : T[], comparator: Comparitor, start: number, end: number) => T[];
 
+// Default compare values
 const compareValues: Comparitor = <T extends SortableItem>(a: T, b: T) => {
 
     // Check the types of the values that we pass through
@@ -54,7 +59,7 @@ const compareValues: Comparitor = <T extends SortableItem>(a: T, b: T) => {
         return a.age - b.age;
     }
 
-    return null;
+    return 0;
 };
 
 const numbers: number[] = [11, 40, 40, 50, 43, 10, 30, 42, 20, 6, 19, 32, 20, 41, 23, 27];
@@ -80,6 +85,8 @@ const Pivot: PivotInterface = <T extends SortableItem>(values: T[], comparator?:
     // So we create a temp value here we deallocate later.
     const temp = [...values];
     const chosen = values[start];
+
+    console.log("Values: ", values);
     
     // We increment here 
     let swapIndex = start + 1;
@@ -96,24 +103,36 @@ const Pivot: PivotInterface = <T extends SortableItem>(values: T[], comparator?:
 
             let result = 0;
 
-            // Compare the values
+            // Compare the values, if chosen is larger (greater than 1), 
             if (comparator) {
-                result = comparator(chosen, currentValue)
+                result = comparator(chosen, currentValue);
             } else {
 
+                // I'll use my default function here that covers it to cover the types
+                result = compareValues(chosen, currentValue);
             }
-            temp[swapIndex] = second;
-            temp[i] = first;
 
-            // Increment swap index since we'll pivot the upcoming value
-            swapIndex++
+            if (result > 0) {
+                temp[swapIndex] = currentValue;
+                temp[i] = first;
+
+                // Increment swap index since we'll pivot the upcoming value
+                swapIndex++
+            }
         }
     }
 
+    console.log("Updated values: ", temp);
+    console.log("\n");
     // Update the original array because we have the set values now
     values = temp;
 
-    return swapIndex;
+    // Take the value away so we get the proper index for leapfrogging
+    // So we're going to decrement here
+
+    const returnIndex = swapIndex - 1;
+
+    return returnIndex;
 };
 
 const QuickSort: QuickSortInterface = <T extends SortableItem>(values: T[], comparator: Comparitor, start: number = 0, end: number = values.length - 1) => {
