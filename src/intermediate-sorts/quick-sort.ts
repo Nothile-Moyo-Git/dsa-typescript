@@ -66,6 +66,21 @@ const numbers: number[] = [11, 40, 40, 50, 43, 10, 30, 42, 20, 6, 19, 32, 20, 41
 const numbersShort: number[] = [20, 42, 30, 6, 10];
 const numbersTiny: number[] = [20, 30, 6];
 
+const leapfrog = <T extends SortableItem>(values: T[], swapIndex: number, start: number) => {
+
+    // Get the swapIndex value, the start value, and swap them
+    // The start value is the initial one, so this should work
+    const temp = [...values];
+    const first = values[start];
+    const second = values[swapIndex];
+
+    if (first !== undefined && second !== undefined) {
+        temp[start] = second;
+        temp[swapIndex] = first;
+    }
+
+    values = temp;
+};
 
 // =======================================================================================================================
 // Pivot
@@ -120,17 +135,23 @@ const Pivot: PivotInterface = <T extends SortableItem>(values: T[], comparator?:
                 swapIndex++
             }
         }
-    }
+    } 
 
     console.log("Updated values: ", temp);
-    console.log("\n");
+
     // Update the original array because we have the set values now
     values = temp;
 
     // Take the value away so we get the proper index for leapfrogging
     // So we're going to decrement here
-
     const returnIndex = swapIndex - 1;
+
+    // We'll perform a leap frog here whilst returning the swap index.
+    // I think that this is part of pivot
+    leapfrog(values, returnIndex, start);
+
+    console.log("Leapfrogged values: ", values);
+    console.log("\n");
 
     return returnIndex;
 };
