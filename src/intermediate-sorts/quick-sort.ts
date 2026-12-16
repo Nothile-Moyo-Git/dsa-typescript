@@ -79,7 +79,7 @@ const leapfrog = <T extends SortableItem>(values: T[], swapIndex: number, start:
         temp[swapIndex] = first;
     }
 
-    values = temp;
+    return temp;
 };
 
 // =======================================================================================================================
@@ -148,9 +148,9 @@ const Pivot: PivotInterface = <T extends SortableItem>(values: T[], comparator?:
 
     // We'll perform a leap frog here whilst returning the swap index.
     // I think that this is part of pivot
-    leapfrog(values, returnIndex, start);
+    const leaped = leapfrog(values, returnIndex, start);
 
-    console.log("Leapfrogged values: ", values);
+    console.log("Leapfrogged values: ", leaped);
     console.log("\n");
 
     return returnIndex;
