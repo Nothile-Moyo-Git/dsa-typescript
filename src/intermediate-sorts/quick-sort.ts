@@ -156,6 +156,10 @@ const Pivot: PivotInterface = <T extends SortableItem>(values: T[], comparator?:
     return returnIndex;
 };
 
+const PivotMutator = () => {
+
+};
+
 const QuickSort: QuickSortInterface = <T extends SortableItem>(values: T[], comparator: Comparitor, start: number = 0, end: number = values.length - 1) => {
 
     console.log("Start: ", start);
