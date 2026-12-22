@@ -54,7 +54,7 @@ const compareValues: Comparitor = <T extends SortableItem>(a: T, b: T) => {
     if (areStrings) {
         return a.length - b.length;
     }
-
+ 
     if (areObjects) {
         return a.age - b.age;
     }
@@ -70,16 +70,15 @@ const leapfrog = <T extends SortableItem>(values: T[], swapIndex: number, start:
 
     // Get the swapIndex value, the start value, and swap them
     // The start value is the initial one, so this should work
-    const temp = [...values];
     const first = values[start];
     const second = values[swapIndex];
 
     if (first !== undefined && second !== undefined) {
-        temp[start] = second;
-        temp[swapIndex] = first;
+        values[start] = second;
+        values[swapIndex] = first;
     }
 
-    return temp;
+    return values;
 };
 
 // =======================================================================================================================
@@ -156,8 +155,64 @@ const Pivot: PivotInterface = <T extends SortableItem>(values: T[], comparator?:
     return returnIndex;
 };
 
-const PivotMutator = () => {
+const PivotMutator: QuickSortInterface = <T extends SortableItem>(values: T[], comparator: Comparitor, start: number = 0, end: number = values.length - 1) => {
+    
+   // So, we create a temp value here to create new pointers
+    // This is because moving a value also changes the assigned pointer
+    // This means that if you move a value into the position of another value, you get duplicates
+    // So we create a temp value here we deallocate later.
+    const chosen = values[start];
 
+    console.log("Values: ", values);
+    
+    // We increment here 
+    let swapIndex = start + 1;
+
+    // Iterate through the values in our array
+    for (let i = start; i <= end; i++) {
+
+        // We're getting the current value and the value we're going to swap
+        const first = values[swapIndex];
+        const currentValue = values[i];
+
+        // Do the swap here for the pivot
+        if (first !== undefined && currentValue !== undefined && chosen !== undefined) {
+
+            let result = 0;
+
+            // Compare the values, if chosen is larger (greater than 1), 
+            if (comparator) {
+                result = comparator(chosen, currentValue);
+            } else {
+
+                // I'll use my default function here that covers it to cover the types
+                result = compareValues(chosen, currentValue);
+            }
+
+            if (result > 0) {
+                values[swapIndex] = currentValue;
+                values[i] = first;
+
+                // Increment swap index since we'll pivot the upcoming value
+                swapIndex++
+            }
+        }
+    } 
+
+    console.log("Updated values: ", values);
+
+    // Take the value away so we get the proper index for leapfrogging
+    // So we're going to decrement here
+    const returnIndex = swapIndex - 1;
+
+    // We'll perform a leap frog here whilst returning the swap index.
+    // I think that this is part of pivot
+    const leaped = leapfrog(values, returnIndex, start);
+
+    console.log("Leapfrogged values: ", leaped);
+    console.log("\n");
+
+    return returnIndex;
 };
 
 const QuickSort: QuickSortInterface = <T extends SortableItem>(values: T[], comparator: Comparitor, start: number = 0, end: number = values.length - 1) => {
